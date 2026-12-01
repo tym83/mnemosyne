@@ -350,3 +350,7 @@ Tests run in CI on pull requests and on manual dispatch
 (`.github/workflows/tests.yaml`). See [AGENTS.md](AGENTS.md) for the project
 layout and [decoder compatibility](src/mnemosyne/weave/codecs/README.md) for
 retained formats.
+
+## License
+
+Apache License 2.0, see [LICENSE](LICENSE).
