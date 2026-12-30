@@ -1,5 +1,7 @@
 # Install Mnemosyne
 
+[Русская версия](INSTALL.ru.md)
+
 Mnemosyne is an atelier that lives in a Kubernetes cluster. It composes music and
 writes prose, and hides an encrypted backup of the cluster in what it makes. The
 gallery shows the works. When the cluster is gone, `mnemo` raises its objects

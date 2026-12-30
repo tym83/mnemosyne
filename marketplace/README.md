@@ -1,5 +1,7 @@
 # The Cozystack catalog of Mnemosyne
 
+[Русская версия](README.ru.md)
+
 Cozystack is a platform for building clouds, and its tenants order applications from a catalog. This directory adds Mnemosyne to it. To install, read [INSTALL.md](../INSTALL.md); this page is for working on the catalog.
 
 | Path | What |
@@ -38,7 +40,7 @@ The workflow `catalog.yml` does all of this for every pull request.
 
 ## Release
 
-1. Set the version in `index/mnemosyne.yaml`, `INSTALL.md` and the `Chart.yaml` of each chart. `make check` compares them.
+1. Set the version in `index/mnemosyne.yaml`, `INSTALL.md`, `INSTALL.ru.md` and the `Chart.yaml` of each chart. `make check` compares all but `INSTALL.ru.md`.
 2. Merge, and push the tag.
 3. Run `gh workflow run publish.yml --ref main -f version=v0.3.0`. It builds the images, publishes and signs them, the catalog and the charts, and checks that everything can be downloaded without an account.
 
