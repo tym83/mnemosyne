@@ -15,3 +15,9 @@
 !INSTALL.md
 !charts/
 !charts/**
+# The handbook checks that what the documents link to exists.
+!AGENTS.md
+!config/
+!config/**
+!packaging/
+!packaging/**
