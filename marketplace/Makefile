@@ -11,6 +11,7 @@ gen:
 
 check:
 	python3 tools/check.py
+	python3 tools/check-injection.py --values '{"cluster":"c","ownerPublicKey":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}' repos/*/packages/apps/*/
 
 stage:
 	tools/stage.sh _out

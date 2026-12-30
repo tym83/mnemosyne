@@ -52,7 +52,7 @@ Everything starts on your own computer. `mnemo` needs Python, which
 missing:
 
 ```bash
-uv tool install --python 3.12 git+https://github.com/tym83/mnemosyne@v0.3.0
+uv tool install --python 3.12 git+https://github.com/tym83/mnemosyne@v0.3.1
 mnemo keys new --output ./mnemosyne-keys
 ```
 
@@ -133,7 +133,7 @@ Each check has to print `OK`. Then `cozypkg --version` prints
 Do this once for the whole platform, with the kubeconfig of its administrator:
 
 ```bash
-cozypkg tap oci://ghcr.io/tym83/mnemosyne/catalog:v0.3.0
+cozypkg tap oci://ghcr.io/tym83/mnemosyne/catalog:v0.3.1
 ```
 
 The platform now knows the catalog, but tenants do not see it yet. A `Package`
@@ -173,7 +173,7 @@ the workflow that built it, and
 that before you connect it:
 
 ```bash
-cosign verify ghcr.io/tym83/mnemosyne/catalog:v0.3.0 \
+cosign verify ghcr.io/tym83/mnemosyne/catalog:v0.3.1 \
   --certificate-identity https://github.com/tym83/mnemosyne/.github/workflows/publish.yml@refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
@@ -311,7 +311,7 @@ addon:
 ```
 
 ```bash
-helm install atelier oci://ghcr.io/tym83/mnemosyne/charts/mnemosyne --version 0.3.0 \
+helm install atelier oci://ghcr.io/tym83/mnemosyne/charts/mnemosyne --version 0.3.1 \
   --namespace mnemosyne --create-namespace --values atelier.yaml
 kubectl -n mnemosyne get ateliers,pods
 ```
@@ -469,9 +469,9 @@ describes each step and how to return to an earlier moment.
 ### Install the handbook and the lab
 
 ```bash
-helm install handbook oci://ghcr.io/tym83/mnemosyne/charts/mnemosyne-handbook --version 0.3.0 \
+helm install handbook oci://ghcr.io/tym83/mnemosyne/charts/mnemosyne-handbook --version 0.3.1 \
   --namespace mnemosyne --create-namespace --wait
-helm install lab oci://ghcr.io/tym83/mnemosyne/charts/mnemosyne-lab --version 0.3.0 \
+helm install lab oci://ghcr.io/tym83/mnemosyne/charts/mnemosyne-lab --version 0.3.1 \
   --namespace mnemosyne --wait
 kubectl -n mnemosyne port-forward service/lab 8081:80
 ```

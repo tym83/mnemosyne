@@ -160,12 +160,14 @@
       }
     },
     "artifactPrefix": {
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
       "description": "Start of the names of this catalog's artifacts.",
       "type": "string",
       "minLength": 1,
       "default": "mnemosyne-apps-default"
     },
     "artifactNamespace": {
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
       "description": "Namespace of the artifacts.",
       "type": "string",
       "minLength": 1,

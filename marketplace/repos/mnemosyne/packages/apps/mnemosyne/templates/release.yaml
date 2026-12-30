@@ -43,8 +43,8 @@ spec:
       key: super-admin.svc
   chartRef:
     kind: ExternalArtifact
-    name: {{ .Values.artifactPrefix }}-mnemosyne-cluster
-    namespace: {{ .Values.artifactNamespace }}
+    name: {{ printf "%s-mnemosyne-cluster" .Values.artifactPrefix | quote }}
+    namespace: {{ .Values.artifactNamespace | quote }}
   install:
     createNamespace: true
     crds: Create
