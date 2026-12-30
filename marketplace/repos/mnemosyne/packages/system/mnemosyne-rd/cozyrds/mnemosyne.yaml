@@ -1,0 +1,112 @@
+# Made by tools/gen-appdefs.py from appdefs.yaml and the chart's schema and logo.
+apiVersion: cozystack.io/v1alpha1
+kind: ApplicationDefinition
+metadata:
+  name: mnemosyne
+spec:
+  application:
+    kind: Mnemosyne
+    plural: mnemosynes
+    singular: mnemosyne
+    openAPISchema: '{"$schema":"http://json-schema.org/draft-07/schema#","title":"Chart Values","type":"object","$comment":"The root is open on purpose: the Cozystack engine adds _cluster and _namespace to the values of every application.","required":["cluster","ownerPublicKey"],"properties":{"cluster":{"description":"Name of the tenant Kubernetes cluster in this namespace, as it is called in the dashboard. Required.","type":"string","pattern":"^([a-z0-9]([-a-z0-9]*[a-z0-9])?)?$","maxLength":40},"ownerPublicKey":{"description":"Your public key, 64 hexadecimal digits, from `mnemo keys new`. Required. The private key opens the backup and must stay with you.","type":"string","pattern":"^([0-9a-f]{64})?$"},"snapshotNamespace":{"description":"Back up one namespace of the cluster. Empty: all of them.","type":"string","pattern":"^([a-z0-9]([-a-z0-9]*[a-z0-9])?)?$","maxLength":63,"default":""},"customResourceDefinitions":{"description":"Back up the type definitions of operators too. They are large: without a model the first backup then takes many months.","type":"boolean","default":false},"size":{"description":"Size of the volume with the works, in that cluster.","type":"string","pattern":"^[1-9][0-9]*(Mi|Gi|Ti)$","default":"20Gi"},"storageClass":{"description":"Storage class in that cluster. Empty: its default one.","type":"string","pattern":"^([a-z0-9]([-a-z0-9.]*[a-z0-9])?)?$","default":""},"sound":{"description":"Record the finished music as MP3. Without it the works are scores; the backup does not need sound.","type":"boolean","default":true},"orchestraSamples":{"description":"Download the instruments of the orchestra into the volume at the first start. Only works composed with a model use them.","type":"boolean","default":false},"rehearsalNights":{"description":"Nights that a new atelier without a model lives in a row at the start.","type":"integer","minimum":0,"maximum":1000,"default":150},"suspend":{"description":"Stop composing. The works and the gallery stay.","type":"boolean","default":false},"model":{"description":"A language model of yours, which has to accept pictures. Without one the works follow the rules of the schools.","type":"object","additionalProperties":false,"properties":{"api":{"description":"The API it speaks: openai (also most local servers), anthropic, or none.","type":"string","enum":["none","openai","anthropic"],"default":"none"},"baseURL":{"description":"Address of the API, with its version: https://api.example.com/v1.","type":"string","pattern":"^(https?://[^\\s/@?#]+(/[^\\s?#]*)?)?$","default":""},"name":{"description":"Name of the model in that API.","type":"string","default":""},"keySecret":{"description":"Secret with the API key under api-key, in the atelier''s namespace of the ordered cluster. Empty: the API needs no key.","type":"string","pattern":"^([a-z0-9]([-a-z0-9.]*[a-z0-9])?)?$","default":""},"structured":{"description":"How the API is asked for JSON: json_schema, json_object, or prompt.","type":"string","enum":["json_schema","json_object","prompt"],"default":"json_schema"},"maxTokens":{"description":"Most tokens in one answer.","type":"integer","minimum":256,"default":16000},"priceIn":{"description":"Dollars per million input tokens, for the budget.","type":"number","minimum":0,"default":0},"priceOut":{"description":"Dollars per million output tokens, for the budget.","type":"number","minimum":0,"default":0},"budget":{"description":"Dollars per month after which the creators rest until the next one. 0: no limit. Needs both prices.","type":"number","minimum":0,"default":0}}},"gallery":{"description":"The site with the works.","type":"object","additionalProperties":false,"properties":{"host":{"description":"Host name for an Ingress in that cluster. Without one the gallery has only a Service.","type":"string","maxLength":253,"pattern":"^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*)?$","default":""},"ingressClass":{"description":"Class of the Ingress.","type":"string","pattern":"^([a-z0-9]([-a-z0-9.]*[a-z0-9])?)?$","default":"nginx"},"clusterIssuer":{"description":"Issuer of cert-manager in that cluster for an HTTPS certificate. Empty: plain HTTP.","type":"string","pattern":"^([a-z0-9]([-a-z0-9.]*[a-z0-9])?)?$","default":""}}},"artifactPrefix":{"description":"Start of the names of this catalog''s artifacts.","type":"string","minLength":1,"default":"mnemosyne-apps-default"},"artifactNamespace":{"description":"Namespace of the artifacts.","type":"string","minLength":1,"default":"cozy-system"}}}'
+  release:
+    prefix: mnemosyne-
+    labels:
+      sharding.fluxcd.io/key: tenants
+    chartRef:
+      kind: ExternalArtifact
+      name: mnemosyne-apps-default-mnemosyne
+      namespace: cozy-system
+  dashboard:
+    category: Art and Culture
+    singular: Mnemosyne
+    plural: Mnemosyne
+    description: An atelier that writes the backup of a tenant Kubernetes cluster into the music and prose it composes
+    tags:
+    - backup
+    - music
+    - literature
+    - art
+    weight: 10
+    icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMCIgZmlsbD0iI2U0ZGZkOCIvPgogIDxwYXRoIGQ9Ik04IDIwaDQ4TTggMjdoNDhNOCAzNGg0OE04IDQxaDQ4TTggNDhoNDgiIHN0cm9rZT0iIzJhMjYyMiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cGF0aCBkPSJNMjIgNDFWMTRNMzYgMzRWMTBNNTAgNDVWMTciIHN0cm9rZT0iIzJhMjYyMiIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8ZyBmaWxsPSIjOGEzYjJhIj48cmVjdCB4PSIxMiIgeT0iMzYiIHdpZHRoPSIxMCIgaGVpZ2h0PSI5Ii8+PHJlY3QgeD0iMjYiIHk9IjI5LjUwMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjkiLz48cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSIxMCIgaGVpZ2h0PSI5Ii8+PC9nPgo8L3N2Zz4K
+    keysOrder:
+    - - apiVersion
+    - - kind
+    - - metadata
+    - - metadata
+      - name
+    - - spec
+      - cluster
+    - - spec
+      - ownerPublicKey
+    - - spec
+      - snapshotNamespace
+    - - spec
+      - customResourceDefinitions
+    - - spec
+      - size
+    - - spec
+      - storageClass
+    - - spec
+      - sound
+    - - spec
+      - orchestraSamples
+    - - spec
+      - rehearsalNights
+    - - spec
+      - suspend
+    - - spec
+      - model
+    - - spec
+      - model
+      - api
+    - - spec
+      - model
+      - baseURL
+    - - spec
+      - model
+      - name
+    - - spec
+      - model
+      - keySecret
+    - - spec
+      - model
+      - structured
+    - - spec
+      - model
+      - maxTokens
+    - - spec
+      - model
+      - priceIn
+    - - spec
+      - model
+      - priceOut
+    - - spec
+      - model
+      - budget
+    - - spec
+      - gallery
+    - - spec
+      - gallery
+      - host
+    - - spec
+      - gallery
+      - ingressClass
+    - - spec
+      - gallery
+      - clusterIssuer
+    - - spec
+      - artifactPrefix
+    - - spec
+      - artifactNamespace
+  services:
+    exclude: []
+    include: &id001
+    - resourceNames:
+      - mnemosyne-{{ .name }}
+  ingresses:
+    exclude: []
+    include: *id001
+  secrets:
+    exclude: []
+    include: []

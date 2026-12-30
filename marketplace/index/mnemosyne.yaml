@@ -1,0 +1,15 @@
+name: mnemosyne
+ociRef: oci://ghcr.io/tym83/mnemosyne/catalog
+version: v0.3.0
+description: An atelier that writes the backup of a Kubernetes cluster into the music and prose it composes, with a handbook and browser labs
+homepage: https://github.com/tym83/mnemosyne
+maintainer: tym83
+tags:
+  - backup
+  - music
+  - literature
+  - art
+  - education
+signing:
+  identity: https://github.com/tym83/mnemosyne/.github/workflows/publish.yml@refs/heads/main
+  issuer: https://token.actions.githubusercontent.com

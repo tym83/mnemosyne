@@ -37,18 +37,29 @@ command-line tool is `mnemo`.
 Only music and literature are active in the atelier. The other arts in this
 repository (painting, architecture, perfumery) are studies.
 
+## Install
+
+[INSTALL.md](INSTALL.md) installs an atelier from the public images, in Cozystack,
+in any Kubernetes, or on your own computer. It needs no language model. The rest
+of this page tells how an atelier is set up from this repository and what each
+part does.
+
 ## Requirements
 
 - Kubernetes 1.29 or newer, Helm 3.
 - A default StorageClass, or an existing claim in `addon.artifacts.existingClaim`.
   The works volume is ReadWriteOnce.
-- Controller and studio images. They are built only by the repository's
-  **Mnemosyne images** Actions workflow and pushed to private
+- Controller and studio images. The public ones are in
+  `ghcr.io/tym83/mnemosyne/{controller,studio}`, and the published chart already
+  names them. The ones with the whole instrument bank are built only by the
+  repository's **Mnemosyne images** Actions workflow and pushed to private
   `ghcr.io/tym83/mnemosyne-{controller,studio}`. The workflow uploads two
   `digest-*` artifacts with Helm values. Pulling needs an existing
   `imagePullSecret`; the chart never creates registry credentials.
-- A model endpoint: an external API (Anthropic, or an OpenAI-compatible
-  provider) or a self-hosted OpenAI-compatible server in the cluster.
+- For works with ideas of their own, a model endpoint: an external API (Anthropic,
+  or an OpenAI-compatible provider) or a self-hosted OpenAI-compatible server in
+  the cluster. Without one the atelier composes by the rules of the schools
+  (`mode: chamber`).
 - `mnemo` on the owner's machine: `uv sync --locked`, then `uv run mnemo ...`.
 
 ## Install with Helm
@@ -335,7 +346,10 @@ second guard. A self-hosted model has no per-call cost but needs its own capacit
 ## Packaging
 
 - [charts/mnemosyne](charts/mnemosyne/README.md) — the Helm chart.
-- [packaging/cozystack](packaging/cozystack/README.md) — a Cozystack application.
+- [marketplace](marketplace/README.md) — the Cozystack catalog, with the handbook
+  and the browser labs.
+- [packaging/cozystack](packaging/cozystack/README.md) — an earlier Cozystack
+  application that an administrator builds into a platform.
 - [packaging/kubepkg](packaging/kubepkg/README.md) — a kubepkg recipe.
 
 ## Development

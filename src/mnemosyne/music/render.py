@@ -238,6 +238,15 @@ def release_tail_seconds(score, plan, sample_info):
     return math.ceil(tail)
 
 
+def reported_error(log):
+    """Whether a program said that its result is wrong.
+
+    LilyPond's "programming error" is not that: it is a remark on its own code, after which it goes on and
+    engraves the score (repeated dynamics in a held chord bring it about)."""
+    lines = [line.lower() for line in log.splitlines()]
+    return any(('error:' in line and 'programming error:' not in line) or 'failed to load' in line for line in lines)
+
+
 def render_score(score, plan, destination, soundfont, *, compact=False):
     """Publish a school score only after XML, engraving and audio validation.
 
@@ -344,7 +353,7 @@ def render_score(score, plan, destination, soundfont, *, compact=False):
     else:
         run(['fluidsynth','-ni','-o','synth.cpu-cores=1','-g','0.6','-R','1','-C','0',
              '-F',work/'score.wav','-r','44100',soundfont,midi],log)
-    if any('error:' in line.lower() or 'failed to load' in line.lower() for line in log.read_text().splitlines()):
+    if reported_error(log.read_text()):
         raise RuntimeError(f'Renderer reported an error; see {log}')
     audio_source = work/'score.wav'
     import math

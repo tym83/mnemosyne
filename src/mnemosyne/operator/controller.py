@@ -64,11 +64,28 @@ def make_job(body, runtime, night, seconds):
                  'template': {'metadata': {'labels': {'mnemosyne.art/job': name}}, 'spec': pod}}}
 
 
+def owned(api, namespace, atelier, manifest):
+    """What the controller makes belongs to the controller, so `helm uninstall` stops it too.
+
+    Otherwise a continuous life would go on after its chart is gone, and go on paying for its model."""
+    try:
+        controller = client.AppsV1Api(api).read_namespaced_deployment(atelier + '-controller', namespace)
+    except ApiException as exc:
+        if exc.status != 404:
+            raise
+        return manifest
+    manifest['metadata']['ownerReferences'] = [{'apiVersion': 'apps/v1', 'kind': 'Deployment',
+        'name': controller.metadata.name, 'uid': controller.metadata.uid}]
+    return manifest
+
+
 @kopf.timer('mnemosyne.art', 'v1alpha1', 'ateliers', interval=30)
 def reconcile(body, patch, **_):
     spec = body.get('spec', {}).get('runtime')
     if not spec:
         return
+    # On every pass: Flux waits for a resource whose observed generation is behind.
+    patch.status['observedGeneration'] = body['metadata']['generation']
     runtime = json.loads(Path(os.environ['MNEMO_RUNTIME']).read_text())
     with connect() as api:
         batch = client.BatchV1Api(api)
@@ -94,6 +111,7 @@ def reconcile(body, patch, **_):
                           'spec': {'replicas': 0 if spec.get('suspend') else 1, 'strategy': {'type': 'Recreate'},
                                    'selector': {'matchLabels': {'mnemosyne.art/life': name}},
                                    'template': {'metadata': {'labels': labels}, 'spec': pod}}}
+            owned(api, namespace, body['metadata']['name'], deployment)
             try:
                 apps.read_namespaced_deployment(name, namespace)
                 apps.replace_namespaced_deployment(name, namespace, deployment)
@@ -101,8 +119,7 @@ def reconcile(body, patch, **_):
                 if exc.status != 404:
                     raise
                 apps.create_namespaced_deployment(namespace, deployment)
-            patch.status.update(phase='Suspended' if spec.get('suspend') else 'Living', lastJob=name,
-                                observedGeneration=body['metadata']['generation'])
+            patch.status.update(phase='Suspended' if spec.get('suspend') else 'Living', lastJob=name)
             return
         if spec.get('suspend', False):
             for job in active:
@@ -136,10 +153,10 @@ def reconcile(body, patch, **_):
             patch.status['phase'] = 'JobSucceeded' if existing.status.succeeded else 'Failed'
             patch.status['lastJob'] = name
             return
-        job = make_job(body, runtime, night, seconds)
+        job = owned(api, namespace, body['metadata']['name'], make_job(body, runtime, night, seconds))
         try:
             batch.create_namespaced_job(namespace, job)
         except ApiException as exc:
             if exc.status != 409:
                 raise
-        patch.status.update(phase='Running', lastJob=name, observedGeneration=body['metadata']['generation'])
+        patch.status.update(phase='Running', lastJob=name)

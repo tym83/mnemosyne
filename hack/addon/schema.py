@@ -26,6 +26,7 @@ for role in ('controller', 'studio'):
     a['images']['properties'][role]['properties']['digest']['pattern'] = '^$|^sha256:[a-f0-9]{64}$'
 a['key']['properties']['provider'] = {'type': 'string', 'enum': ['file', 'vault', 'kms']}
 a['controllerReplicas'] = {'const': 1}
+a['rehearsalNights'] = {'type': 'integer', 'minimum': 0, 'maximum': 1000}
 a['deadlineSeconds'] = {'type': 'integer', 'minimum': 60}
 a['history']['properties']['source']['pattern'] = '^$|^https://'
 a['history']['properties']['sha256']['pattern'] = '^$|^[a-f0-9]{64}$'

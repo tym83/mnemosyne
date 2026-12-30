@@ -1,0 +1,40 @@
+# The published studio: it composes, engraves the scores and makes the sound.
+#
+#   docker build -f marketplace/images/studio/Containerfile \
+#     --build-arg CONTROLLER=ghcr.io/tym83/mnemosyne/controller:<version> .
+#
+# It carries two sound banks that may be passed on: a part of VSCO 2 Community
+# Edition (CC0) and FluidR3 (MIT). The orchestra of the native bank is not
+# here: Sonatina Symphonic Orchestra has samples whose authors its own README
+# calls unknown. An atelier that needs it downloads it from its source, into
+# its own volume (addon.samples in charts/mnemosyne).
+ARG CONTROLLER
+
+FROM debian:bookworm-slim AS sfizz
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git ca-certificates cmake make g++ pkg-config libsndfile1-dev libsamplerate0-dev libjack-jackd2-dev
+ARG SFIZZ_REF=1.2.3
+RUN git clone --branch "$SFIZZ_REF" --depth 1 --recurse-submodules --shallow-submodules https://github.com/sfztools/sfizz.git /tmp/sfizz \
+    && cmake -S /tmp/sfizz -B /tmp/build -DCMAKE_BUILD_TYPE=Release -DSFIZZ_JACK=OFF -DSFIZZ_RENDER=ON -DBUILD_SHARED_LIBS=OFF \
+    && cmake --build /tmp/build -j"$(nproc)" --target sfizz_render \
+    && install -D "$(find /tmp/build -type f -name sfizz_render | head -1)" /out/sfizz_render \
+    && install -D -m 644 /tmp/sfizz/LICENSE /out/sfizz-LICENSE \
+    && ldd /out/sfizz_render
+
+FROM ${CONTROLLER}
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    lilypond fluidsynth fluid-soundfont-gm ffmpeg poppler-utils libsndfile1 libsamplerate0 libjack-jackd2-0 \
+    && rm -rf /var/lib/apt/lists/* \
+    && cp /usr/share/doc/fluid-soundfont-gm/copyright /opt/licenses/FluidR3-copyright
+COPY --from=sfizz /out/sfizz_render /usr/local/bin/sfizz_render
+COPY --from=sfizz /out/sfizz-LICENSE /opt/licenses/sfizz-LICENSE
+RUN ldd /usr/local/bin/sfizz_render && ! ldd /usr/local/bin/sfizz_render | grep 'not found'
+RUN python -m mnemosyne.music.sample_bank /opt/samples/vsco \
+    && cp /opt/samples/vsco/LICENSE /opt/licenses/VSCO-2-CE-LICENSE \
+    && find /opt/samples/vsco -name '*.wav' -delete
+ENV MNEMO_SFIZZ=/usr/local/bin/sfizz_render \
+    MNEMO_SF2_BANK=/opt/samples/vsco/vsco-schools.sf2 \
+    MNEMO_NATIVE_BANK=/works/samples/native MNEMOSYNE_NOTAGEN=disabled
+USER 10001:10001
+CMD ["python", "-m", "mnemosyne.operator.worker"]

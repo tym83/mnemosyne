@@ -1,0 +1,18 @@
+# The handbook and the browser labs, served by the applications
+# mnemosyne-handbook and mnemosyne-lab, whose charts configure nginx.
+# Built from the root of the repository, with a controller image, because the
+# project's own schools compose the scores of the labs:
+#
+#   docker build -f marketplace/images/site/Containerfile \
+#     --build-arg CONTROLLER=ghcr.io/tym83/mnemosyne/controller:<version> .
+ARG CONTROLLER
+FROM --platform=$BUILDPLATFORM ${CONTROLLER} AS build
+USER root
+WORKDIR /src
+COPY . .
+RUN marketplace/labs/build.sh /site \
+    && find /site -type f ! -name '*.whl' ! -name '*.zip' ! -name '*.png' ! -name '*.gif' -exec gzip -9 -k {} + \
+    && chmod -R a+rX /site
+
+FROM nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+COPY --from=build /site /usr/share/nginx/html

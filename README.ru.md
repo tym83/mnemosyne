@@ -39,18 +39,25 @@ API-объекты кластера в новом кластере.
 В мастерской работают только музыка и литература. Остальные искусства в
 репозитории (живопись, архитектура, парфюмерия) — этюды.
 
+## Установка
+
+[INSTALL.ru.md](INSTALL.ru.md) рассказывает, как установить мастерскую из публичных образов: в Cozystack, в любом Kubernetes или на своём компьютере. Языковая модель для этого не нужна. Остальная часть этой страницы описывает, как мастерская устанавливается из этого репозитория и что делает каждая её часть.
+
 ## Требования
 
 - Kubernetes 1.29 или новее, Helm 3.
 - StorageClass по умолчанию или существующий claim в
   `addon.artifacts.existingClaim`. Том с работами — ReadWriteOnce.
-- Образы controller и studio. Их собирает только Actions-workflow репозитория
-  **Mnemosyne images** и кладёт в приватные
+- Образы controller и studio. Публичные лежат в
+  `ghcr.io/tym83/mnemosyne/{controller,studio}`, и опубликованный чарт уже
+  использует их. Образы с полным набором инструментов собирает только
+  Actions-workflow репозитория **Mnemosyne images** и кладёт в приватные
   `ghcr.io/tym83/mnemosyne-{controller,studio}`. Workflow выгружает два
   артефакта `digest-*` со значениями для Helm. Для скачивания нужен
   существующий `imagePullSecret`; чарт никогда не создаёт учётные данные реестра.
-- Модель: внешний API (Anthropic или провайдер, совместимый с OpenAI) или
-  собственный OpenAI-совместимый сервер в кластере.
+- Для работ с собственными замыслами — модель: внешний API (Anthropic или
+  провайдер, совместимый с OpenAI) или собственный OpenAI-совместимый сервер в
+  кластере. Без неё мастерская сочиняет по правилам школ (`mode: chamber`).
 - `mnemo` на машине владельца: `uv sync --locked`, затем `uv run mnemo ...`.
 
 ## Установка через Helm
@@ -347,7 +354,10 @@ uv run mnemo works list --namespace mnemosyne --context <ctx>
 ## Упаковка
 
 - [charts/mnemosyne](charts/mnemosyne/README.md) — Helm-чарт.
-- [packaging/cozystack](packaging/cozystack/README.md) — приложение Cozystack.
+- [marketplace](marketplace/README.ru.md) — каталог Cozystack со справочником и
+  упражнениями для браузера.
+- [packaging/cozystack](packaging/cozystack/README.md) — более раннее приложение
+  Cozystack, которое администратор встраивает в платформу.
 - [packaging/kubepkg](packaging/kubepkg/README.md) — рецепт kubepkg.
 
 ## Разработка

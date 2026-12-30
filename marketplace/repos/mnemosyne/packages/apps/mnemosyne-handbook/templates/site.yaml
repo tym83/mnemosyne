@@ -1,0 +1,5 @@
+{{ include "mnemosyne-web.site" (dict "root" . "start" "handbook/index.html") }}
+---
+{{ include "mnemosyne-web.service" . }}
+---
+{{ include "mnemosyne-web.ingress" . }}

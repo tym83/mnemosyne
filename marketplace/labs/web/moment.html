@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The day before the mistake · Mnemosyne labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="moment.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>The day before the mistake</h1>
+<p>The works of an atelier hold more than its latest state. Every state whose frames are whole stays in them, and a restore can choose the moment.</p>
+<p><strong>Goal:</strong> make a mistake in the cluster, let the atelier back it up, and return to the state before it.</p>
+<ol>
+<li>Change the price in the manifest to something absurd.</li>
+<li>Live nights on the later date until the new state is whole as well.</li>
+<li>Restore without a date, and look at the price.</li>
+<li>Restore the state that was the newest on a day before the mistake.</li>
+</ol>
+<label for="manifest">The state of the cluster</label>
+<textarea id="manifest" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><label for="date">Date of the nights</label><input id="date" type="date" data-wait disabled><button type="button" id="nights" data-wait disabled>Live six nights</button></div>
+<div class="row"><label for="at">Restore the state of</label><input id="at" type="date" data-wait disabled><button type="button" id="restore" data-wait disabled>Restore</button></div>
+<p id="says" role="status">Loading Python and the first scores, about 15 MB…</p>
+<div id="state"></div>
+<h2>Check</h2>
+<div class="row"><button type="button" id="check" class="main" data-wait disabled>Check my work</button><button type="button" id="reset" data-wait disabled>Reset</button></div>
+<p id="verdict" role="status"></p>
+<p><a href="./">All labs</a></p>
+</main>
+</body>
+</html>

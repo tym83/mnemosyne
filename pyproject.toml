@@ -6,6 +6,7 @@ readme = "README.md"
 authors = [
     { name = "tym83", email = "6355522@gmail.com" }
 ]
+license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = [
     "anthropic>=2.3.0",

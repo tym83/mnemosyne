@@ -1,0 +1,33 @@
+# What this repository shows in the Cozystack catalog. tools/gen-appdefs.py
+# makes cozyrds/ from it, from values.schema.json and from the logo of each
+# chart; the order of the form's fields is the order in the schema.
+packageSource: mnemosyne.apps
+variant: default
+artifactNamespace: cozy-system
+category: Art and Culture
+
+apps:
+  - component: mnemosyne
+    kind: Mnemosyne
+    singular: Mnemosyne
+    plural: Mnemosyne
+    pluralName: mnemosynes
+    description: An atelier that writes the backup of a tenant Kubernetes cluster into the music and prose it composes
+    tags: [backup, music, literature, art]
+    weight: 10
+  - component: mnemosyne-handbook
+    kind: MnemosyneHandbook
+    singular: Mnemosyne Handbook
+    plural: Mnemosyne Handbooks
+    pluralName: mnemosynehandbooks
+    description: The Mnemosyne handbook with installation, restore, and how the backup gets into a score
+    tags: [documentation, backup, art]
+    weight: 20
+  - component: mnemosyne-lab
+    kind: MnemosyneLab
+    singular: Mnemosyne Lab
+    plural: Mnemosyne Labs
+    pluralName: mnemosynelabs
+    description: Browser exercises in which you hide a Kubernetes object in a score and get it back
+    tags: [education, backup, music, art]
+    weight: 30

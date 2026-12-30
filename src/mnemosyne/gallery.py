@@ -51,10 +51,30 @@ def keep_building(root: Path, site: Path, every: int):
                 build(root, site)
         except Exception as exc:  # the gallery keeps serving the last good site
             print(f'gallery: rebuild failed: {type(exc).__name__}: {exc}', flush=True)
-        time.sleep(every)
+        # A new atelier is looked at often, until its first works are here.
+        time.sleep(every if site.exists() else min(every, 15))
+
+
+WAITING = b'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="15"><title>Mnemosyne</title>
+<style>body{margin:20vh auto;max-width:32rem;padding:0 1rem;background:#e4dfd8;color:#2a2622;font:1.2rem/1.6 serif}</style>
+</head><body><h1>Mnemosyne</h1><p>The atelier is composing. Its first works will hang here in a few minutes.</p></body></html>
+'''
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        # Before the first works the gallery is ready all the same: an installer that waits for it
+        # (Flux, helm --wait) would otherwise give up in the middle of a rehearsal.
+        if Path(self.directory).exists() or self.path.split('?')[0] != '/':
+            return super().do_GET()
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(WAITING)))
+        self.end_headers()
+        self.wfile.write(WAITING)
+
     def log_message(self, *args):
         pass
 

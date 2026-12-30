@@ -186,6 +186,10 @@ class Life:
     def words(self):
         """Critics review what was released; the chronicler writes what happened. When it is there."""
         while not self.stop.is_set():
+            if self.spent():
+                # Critics, the chronicler and the translator call the same model as the creators.
+                self.stop.wait(3600)
+                continue
             try:
                 self.life.reception.write_words(life=self.life)
                 self.life.write_words()
@@ -217,6 +221,12 @@ class Life:
             self.threads[aid] = thread
             thread.start()
 
+    def spent(self):
+        """Whether the owner's monthly budget for the model API is used up."""
+        from mnemosyne.models import spent_this_month
+        budget = float(self.request.get('budget') or 0)
+        return bool(budget) and spent_this_month(self.base/'spend.jsonl') >= budget
+
     def artist(self, aid):
         return next(a for a in self.life.artists if a.id == aid)
 
@@ -234,14 +244,11 @@ class Life:
             if a not in self.life.working():
                 self.stop.wait(1800)   # ill, silent or in despair: their life, not ours, decides when
                 continue
-            budget = float(self.request.get('budget') or 0)
-            if budget:
-                from mnemosyne.models import spent_this_month
-                if spent_this_month(self.base/'spend.jsonl') >= budget:
-                    # The owner's monthly budget for the model API is spent: the creator waits for the next month.
-                    self.say('budget reached', aid)
-                    self.stop.wait(3600)
-                    continue
+            if self.spent():
+                # The owner's monthly budget for the model API is spent: the creator waits for the next month.
+                self.say('budget reached', aid)
+                self.stop.wait(3600)
+                continue
             try:
                 self.work(a)
             except Exception:
