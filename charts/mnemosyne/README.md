@@ -17,6 +17,14 @@ qualities; everything else is the atelier's own creative freedom.
 
 ## Installation
 
+[INSTALL.md](../../INSTALL.md) installs the published chart, which names public
+images. The steps below use the private ones, which carry all instruments.
+Settings for an installation from nothing: `addon.key.generate` makes the
+atelier's key in the cluster, `addon.rehearsalNights` lets a new chamber atelier
+live its first nights in a row, `addon.includeCRDs: false` leaves type definitions
+out of the backup, `addon.samples.download` fetches the instruments that the
+public images do not contain.
+
 1. After reviewing changes, run the repository's **Mnemosyne images** Actions
    workflow. It builds/pushes only in Actions, to private
    `ghcr.io/tym83/mnemosyne-{controller,studio}`. Existing non-private packages
