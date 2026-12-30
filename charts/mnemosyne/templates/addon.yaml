@@ -11,20 +11,51 @@
 {{- $claim := $a.artifacts.existingClaim | default (printf "%s-works" .Release.Name) }}
 {{- $controller := printf "%s@%s" $a.images.controller.repository (required "Actions controller digest required" $a.images.controller.digest) }}
 {{- $studio := printf "%s@%s" $a.images.studio.repository (required "Actions studio digest required" $a.images.studio.digest) }}
-{{- if and (not $a.key.secretName) (not $a.key.volume) }}{{ fail "provide addon.key.secretName or addon.key.volume (file/CSI)" }}{{ end }}
+{{- if and (eq $a.mode "chamber") (not $a.render) (ne $a.window.kind "continuous") }}
+{{- /* Silent chamber nights need no engraver, sampler or samples: the smaller image does. */}}
+{{- $studio = $controller }}
+{{- end }}
+{{- $inventory := $a.inventory }}
+{{- if not $a.includeCRDs }}
+{{- $inventory = list }}
+{{- range $a.inventory }}{{ if ne .resource "customresourcedefinitions" }}{{ $inventory = append $inventory . }}{{ end }}{{ end }}
+{{- end }}
+{{- $keySecret := $a.key.secretName }}
+{{- if and (not $keySecret) (not $a.key.volume) $a.key.generate }}
+{{- if ne $a.key.provider "file" }}{{ fail "addon.key.generate needs provider file" }}{{ end }}
+{{- $keySecret = printf "%s-key" $name }}
+{{- $kept := lookup "v1" "Secret" .Release.Namespace $keySecret }}
+# The atelier's own key. It seals the backup and cannot open it.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $keySecret }}
+  annotations: {helm.sh/resource-policy: keep}
+data:
+  {{- /* An upgrade keeps the key; 32 random bytes are an X25519 private key. */}}
+  {{ $a.key.secretKey }}: {{ index (($kept).data | default dict) $a.key.secretKey | default (randBytes 32) }}
+---
+{{- end }}
+{{- if and (not $keySecret) (not $a.key.volume) }}{{ fail "provide addon.key.secretName or addon.key.volume (file/CSI)" }}{{ end }}
 {{- if not $a.key.ownerPublic }}{{ fail "provide addon.key.ownerPublic (hex from mnemo keys new); the owner's private key stays outside the cluster" }}{{ end }}
 {{- if and (eq $a.mode "GPU") (or (not $a.gpuResource) (not (index $a.resources.limits $a.gpuResource))) }}{{ fail "GPU mode requires addon.gpuResource and its explicit resource limit" }}{{ end }}
 {{- $keyVolume := $a.key.volume }}
-{{- if $a.key.secretName }}
-{{- $keyVolume = dict "secret" (dict "secretName" $a.key.secretName "defaultMode" 288 "items" (list (dict "key" $a.key.secretKey "path" "atelier.key"))) }}
+{{- if $keySecret }}
+{{- $keyVolume = dict "secret" (dict "secretName" $keySecret "defaultMode" 288 "items" (list (dict "key" $a.key.secretKey "path" "atelier.key"))) }}
 {{- end }}
-{{- $runtime := dict "mode" $a.mode "render" $a.render "suspend" $a.suspend "window" $a.window "deadlineSeconds" $a.deadlineSeconds "inventory" $a.inventory "includeSecrets" $a.includeSecrets "budget" ($a.budget | default 0) }}
+{{- $runtime := dict "mode" $a.mode "render" $a.render "suspend" $a.suspend "window" $a.window "deadlineSeconds" $a.deadlineSeconds "inventory" $inventory "includeSecrets" $a.includeSecrets "budget" ($a.budget | default 0) }}
 {{- if $a.snapshotNamespace }}{{ $_ := set $runtime "snapshotNamespace" $a.snapshotNamespace }}{{ end }}
 {{- $env := concat (list (dict "name" "MNEMO_NAMESPACE" "value" .Release.Namespace) (dict "name" "MNEMO_STORAGE" "value" "/runtime/storage.json") (dict "name" "MNEMO_KEY_FILE" "value" $a.key.path) (dict "name" "MNEMOSYNE_MODELS" "value" "/config/models.yaml") (dict "name" "WRITER_CACHE" "value" "/works/cache")) $a.env }}
+{{- if and $a.rehearsalNights (eq $a.mode "chamber") }}{{ $env = append $env (dict "name" "MNEMO_REHEARSAL_NIGHTS" "value" ($a.rehearsalNights | int | toString)) }}{{ end }}
+{{- $native := "/works/samples/native" }}
+{{- if $a.samples.download }}{{ $env = append $env (dict "name" "MNEMO_NATIVE_BANK" "value" $native) }}{{ end }}
 {{- $mounts := concat (list (dict "name" "works" "mountPath" "/works") (dict "name" "runtime" "mountPath" "/runtime" "readOnly" true) (dict "name" "models" "mountPath" "/config" "readOnly" true) (dict "name" "key" "mountPath" "/key" "readOnly" true) (dict "name" "tmp" "mountPath" "/tmp")) $a.volumeMounts }}
 {{- $volumes := concat (list (dict "name" "works" "persistentVolumeClaim" (dict "claimName" $claim)) (dict "name" "runtime" "configMap" (dict "name" $name)) (dict "name" "models" "configMap" (dict "name" (printf "%s-models" .Release.Name))) (merge (dict "name" "key") $keyVolume) (dict "name" "tmp" "emptyDir" dict)) $a.volumes }}
 {{- $security := dict "allowPrivilegeEscalation" false "capabilities" (dict "drop" (list "ALL")) "readOnlyRootFilesystem" true }}
 {{- $pod := dict "serviceAccountName" (printf "%s-studio" $name) "priorityClassName" $priority "securityContext" (dict "runAsNonRoot" true "runAsUser" 10001 "runAsGroup" 10001 "fsGroup" 10001 "seccompProfile" (dict "type" "RuntimeDefault")) "imagePullSecrets" $a.imagePullSecrets "nodeSelector" $a.nodeSelector "tolerations" $a.tolerations "volumes" $volumes "containers" (list (dict "name" "studio" "image" $studio "command" (list "python" "-m" "mnemosyne.operator.worker") "resources" $a.resources "securityContext" $security "env" $env "volumeMounts" $mounts)) }}
+{{- if $a.samples.download }}
+{{- $_ := set $pod "initContainers" (list (dict "name" "samples" "image" $studio "command" (list "python" "-m" "mnemosyne.music.native_bank" $native) "resources" $a.resources "securityContext" $security "volumeMounts" (list (dict "name" "works" "mountPath" "/works") (dict "name" "tmp" "mountPath" "/tmp")))) }}
+{{- end }}
 {{- if $a.gallery.enabled }}
 {{- $_ := set $pod "affinity" (dict "podAffinity" (dict "requiredDuringSchedulingIgnoredDuringExecution" (list (dict "topologyKey" "kubernetes.io/hostname" "labelSelector" (dict "matchLabels" (dict "app.kubernetes.io/name" (printf "%s-gallery" $name))))))) }}
 {{- end }}
@@ -89,7 +120,7 @@ rules:
 - nonResourceURLs: [/api, /api/*, /apis, /apis/*]
   verbs: [get]
 {{- end }}
-{{- range $a.inventory }}
+{{- range $inventory }}
 {{- if and (or (contains "secret" (lower .kind)) (contains "secret" (lower .resource))) (not $a.includeSecrets) }}{{ fail "Secret inventory requires addon.includeSecrets" }}{{ end }}
 - apiGroups: [{{ ternary (first (splitList "/" .apiVersion)) "" (contains "/" .apiVersion) | quote }}]
   resources: [{{ .resource | quote }}]

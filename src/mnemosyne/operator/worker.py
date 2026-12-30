@@ -1,6 +1,6 @@
 """A studio Job: retain process, snapshot real API state, weave and verify."""
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import random
@@ -298,6 +298,40 @@ def sense(api, namespace, base):
     return mood(history)
 
 
+def rehearse(request, base, key, objects, nights, *, climate=None):
+    """The first nights of a chamber atelier, lived in a row at installation.
+
+    A chamber night brings about one work and there is one night a day, so a new atelier is
+    empty for days. Here it lives its first nights at once. They are ordinary nights: the works are its
+    own and carry the backup of this cluster. Only the calendar is not real, so the atelier is
+    born that many days ago and rehearsal.json says it, for the gallery to say it too.
+    A rehearsal is not recorded: its works are scores, which the gallery plays in the browser.
+    An interrupted rehearsal is continued from the checkpoint; a living atelier has none.
+    Returns the last lineage and the records to publish."""
+    checkpoint, marker = base/'lineage.json', base/'rehearsal.json'
+    if not marker.exists():
+        if checkpoint.exists():
+            return None, []
+        born = datetime.now(timezone.utc) - timedelta(days=nights)
+        dump(checkpoint, Lineage(request['atelier'], born).state())
+        dump(marker, {'nights': nights, 'born': born.isoformat()})
+    nights = json.loads(marker.read_text())['nights']
+    state, merged = json.loads(checkpoint.read_text()), {}
+    while state['night'] < nights:
+        day = datetime.fromisoformat(state['born']) + timedelta(days=state['night'] + 1)
+        root = base/f'{day:%Y-%m-%d}-{uuid.uuid4().hex[:12]}'
+        records, report = run({**request, 'render': False}, root, key, objects, previous=state, climate=climate)
+        state = json.loads((root/'lineage.json').read_text())
+        dump(checkpoint, state)
+        for record in records:
+            # As publish() does: what a later night does not name stays.
+            old = merged.get((record['kind'], record['metadata']['name']), {})
+            merged[record['kind'], record['metadata']['name']] = {
+                **old, **record, 'spec': {**old.get('spec', {}), **record['spec']}}
+        print(json.dumps({'rehearsal': state['night'], 'of': nights, 'phase': report['phase']}), flush=True)
+    return state, list(merged.values())
+
+
 def main():
     os.umask(0o077)
     request = json.loads(os.environ['MNEMO_REQUEST'])
@@ -315,8 +349,13 @@ def main():
                            request.get('includeSecrets', False))
         previous = (json.loads(checkpoint.read_text()) if checkpoint.exists()
                     else restored_lineage(api, namespace, request['atelier']))
-        records, report = run(request, root, key, objects, previous=previous,
-                              climate=sense(api, request.get('snapshotNamespace') or namespace, base))
+        climate = sense(api, request.get('snapshotNamespace') or namespace, base)
+        rehearsal = int(os.environ.get('MNEMO_REHEARSAL_NIGHTS') or 0)
+        if rehearsal and request['mode'] == 'chamber' and (previous is None or (base/'rehearsal.json').exists()):
+            lived, earlier = rehearse(request, base, key, objects, rehearsal, climate=climate)
+            previous = lived or previous
+            publish(api, namespace, earlier, store=base)
+        records, report = run(request, root, key, objects, previous=previous, climate=climate)
         publish(api, namespace, records, store=base)
         dump(checkpoint, json.loads((root/'lineage.json').read_text()))
         if request['mode'] != 'chamber':

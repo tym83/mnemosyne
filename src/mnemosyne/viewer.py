@@ -1151,7 +1151,8 @@ def one_language(at, out: Path, base: Path):
             f'<p><a href="works.html">{tr("Все работы", "All works")}</a></p>'
             f'<h2>{tr("Что помнит мастерская", "What the atelier remembers")}</h2><p>{memory} '
             f'<a href="restore.html">{tr("Как это сделать", "How to do it")}</a></p>'
-            f'<p class="meta">{tr("ночь", "night")} {life.night} · {life.date()[:10]} · {tr("творцов", "creators")} '
+            + rehearsal_note(at)
+            + f'<p class="meta">{tr("ночь", "night")} {life.night} · {life.date()[:10]} · {tr("творцов", "creators")} '
             f'{len(life.artists)} · {tr("работ", "works")} {len(live)} · '
             f'{tr("рецензий", "reviews")} {len(life.reception.reviews)}</p>')
     if LANG == 'ru':
@@ -1268,6 +1269,19 @@ def manifesto_page(out):
         toc.append((epilogue['id'], 'Эпилог', 1))
     save(out, 'manifesto.html', 'Манифест', f'<article class="manifesto">{text}</article>', toc=toc,
          here='manifesto.html')
+
+
+def rehearsal_note(at):
+    """Says which nights were lived in a row at installation (operator.worker.rehearse) and not on the calendar."""
+    path = at.root/'rehearsal.json'
+    if not path.exists():
+        return ''
+    nights = json.loads(path.read_text())['nights']
+    return '<p class="muted rehearsal">' + tr(
+        f'Первые ночи мастерской (их {nights}) были репетицией: она прожила их подряд при установке, '
+        'без языковой модели. Даты этих ночей условные, а работы и резервная копия настоящие.',
+        f'The first {nights} nights of this atelier were a rehearsal: it lived them in a row when it was installed, '
+        'without a language model. Their dates are not real; the works and the backup in them are.') + '</p>'
 
 
 def restore_page(at, out, base=None):

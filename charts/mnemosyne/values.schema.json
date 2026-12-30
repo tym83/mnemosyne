@@ -193,6 +193,11 @@
         "render": {
           "type": "boolean"
         },
+        "rehearsalNights": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
         "suspend": {
           "type": "boolean"
         },
@@ -232,6 +237,9 @@
           "type": "string"
         },
         "includeSecrets": {
+          "type": "boolean"
+        },
+        "includeCRDs": {
           "type": "boolean"
         },
         "inventory": {
@@ -406,6 +414,14 @@
             }
           }
         },
+        "samples": {
+          "type": "object",
+          "properties": {
+            "download": {
+              "type": "boolean"
+            }
+          }
+        },
         "artifacts": {
           "type": "object",
           "properties": {
@@ -445,6 +461,9 @@
           "properties": {
             "ownerPublic": {
               "type": "string"
+            },
+            "generate": {
+              "type": "boolean"
             },
             "provider": {
               "type": "string",
