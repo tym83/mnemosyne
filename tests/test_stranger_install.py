@@ -130,6 +130,18 @@ class UninstallTests(unittest.TestCase):
         made = apps.replace_namespaced_deployment.call_args.args[2]
         self.assertEqual([(o['kind'], o['uid']) for o in made['metadata']['ownerReferences']], [('Deployment', 'u1')])
 
+    def test_a_suspended_atelier_is_observed_so_that_a_new_order_gets_ready(self):
+        from mnemosyne.operator import controller
+        body = {'metadata': {'uid': 'uid-of-atelier', 'name': 'a-atelier', 'namespace': 'n', 'generation': 5},
+                'spec': {'runtime': {'suspend': True, 'window': {'kind': 'always'}}}}
+        batch, seen = MagicMock(), NS(status={'observedGeneration': 4})
+        batch.list_namespaced_job.return_value = NS(items=[])
+        with patch.object(controller, 'connect'), patch.object(controller.client, 'BatchV1Api', return_value=batch), \
+             patch.object(controller.Path, 'read_text', return_value='{}'), \
+             patch.dict('os.environ', {'MNEMO_RUNTIME': 'unused'}):
+            controller.reconcile(body, seen)
+        self.assertEqual(seen.status, {'observedGeneration': 5, 'phase': 'Suspended'})
+
 
 @unittest.skipUnless(shutil.which('helm'), 'helm unavailable')
 class ChartTests(unittest.TestCase):

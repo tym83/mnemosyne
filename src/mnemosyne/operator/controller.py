@@ -84,6 +84,8 @@ def reconcile(body, patch, **_):
     spec = body.get('spec', {}).get('runtime')
     if not spec:
         return
+    # On every pass: Flux waits for a resource whose observed generation is behind.
+    patch.status['observedGeneration'] = body['metadata']['generation']
     runtime = json.loads(Path(os.environ['MNEMO_RUNTIME']).read_text())
     with connect() as api:
         batch = client.BatchV1Api(api)
@@ -117,8 +119,7 @@ def reconcile(body, patch, **_):
                 if exc.status != 404:
                     raise
                 apps.create_namespaced_deployment(namespace, deployment)
-            patch.status.update(phase='Suspended' if spec.get('suspend') else 'Living', lastJob=name,
-                                observedGeneration=body['metadata']['generation'])
+            patch.status.update(phase='Suspended' if spec.get('suspend') else 'Living', lastJob=name)
             return
         if spec.get('suspend', False):
             for job in active:
@@ -158,4 +159,4 @@ def reconcile(body, patch, **_):
         except ApiException as exc:
             if exc.status != 409:
                 raise
-        patch.status.update(phase='Running', lastJob=name, observedGeneration=body['metadata']['generation'])
+        patch.status.update(phase='Running', lastJob=name)
