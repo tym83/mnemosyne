@@ -256,9 +256,12 @@ stopped() { [ -z "$(kubectl -n mnemosyne get pods -o name)" ]; }
 until_ok 180 stopped || die "helm uninstall left pods: $(kubectl -n mnemosyne get pods)"
 kubectl -n mnemosyne get persistentvolumeclaims,ateliers,secrets -o name | grep -q atelier || die "helm uninstall took the works along"
 # The commands of "To delete everything".
-kubectl -n mnemosyne get ateliers -o name | xargs -I{} kubectl -n mnemosyne patch {} \
-  --type merge -p '{"metadata":{"finalizers":null}}' >/dev/null
-timeout 180 kubectl delete namespace mnemosyne >/dev/null || die "the namespace stays: $(kubectl get namespace mnemosyne -o yaml)"
+# The types go last: they take every atelier with them, and wait for each.
+for space in mnemosyne "$name"; do
+  kubectl -n "$space" get ateliers -o name | xargs -I{} kubectl -n "$space" patch {} \
+    --type merge -p '{"metadata":{"finalizers":null}}' >/dev/null
+  timeout 180 kubectl delete namespace "$space" >/dev/null || die "the namespace stays: $(kubectl get namespace "$space" -o yaml)"
+done
 kubectl get crd -o name | grep '\.mnemosyne\.art$' | xargs timeout 180 kubectl delete >/dev/null || die "the types stay"
 ok "removing works as INSTALL.md says"
 [ -z "${LAB_TESTS:-}" ] || SITE="$url" "$LAB_TESTS"

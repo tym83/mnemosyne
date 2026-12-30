@@ -494,6 +494,12 @@ it the namespace would never finish deleting:
 kubectl -n mnemosyne get ateliers -o name | xargs -I{} kubectl -n mnemosyne patch {} \
   --type merge -p '{"metadata":{"finalizers":null}}'
 kubectl delete namespace mnemosyne
+```
+
+The definitions of the types stay in the cluster. Deleting them deletes the
+records of every atelier in it, so do that only after the last one is gone:
+
+```bash
 kubectl get crd -o name | grep '\.mnemosyne\.art$' | xargs kubectl delete
 ```
 

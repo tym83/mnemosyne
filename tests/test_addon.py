@@ -177,7 +177,7 @@ class ReconcileTests(unittest.TestCase):
         from types import SimpleNamespace as NS
         from mnemosyne.operator.controller import reconcile
         from unittest.mock import MagicMock
-        body = {'metadata':{'name':'atelier','namespace':'test'},'spec':{'runtime':{'suspend':True}}}
+        body = {'metadata':{'name':'atelier','namespace':'test','generation':1},'spec':{'runtime':{'suspend':True}}}
         batch=MagicMock()
         batch.list_namespaced_job.return_value.items=[NS(metadata=NS(name='job'),status=NS(succeeded=0,failed=0),spec=NS(suspend=False))]
         status=NS(status={})
