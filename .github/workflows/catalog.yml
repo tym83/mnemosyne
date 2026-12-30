@@ -1,0 +1,98 @@
+name: catalog
+
+# The Cozystack catalog of marketplace/ and the images it installs: the charts
+# and their promises, the images for both architectures, the labs in a browser,
+# and an atelier that is ordered, lives, and gives its cluster back.
+on:
+  push:
+    branches: [feat/cozystack-catalog]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catalog-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OWNER: ghcr.io/tym83/mnemosyne
+
+# Actions are pinned by commit; the comment names the release.
+jobs:
+  charts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+      - run: |
+          marketplace/tools/cozypkg.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >>"$GITHUB_PATH"
+      - run: make -C marketplace check
+      - run: shellcheck marketplace/tools/*.sh marketplace/labs/build.sh marketplace/tests/*.sh
+      - run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/catalog.yml .github/workflows/publish.yml
+
+  stranger:
+    name: What a new installation relies on
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+      - run: pipx install uv==0.11.14
+      - run: uv sync --locked --extra operator
+      - run: uv run --locked --extra operator python -m unittest tests.test_stranger_install -v
+      - name: The generated schema and types are up to date
+        run: |
+          uv run --locked --extra operator python hack/addon/schema.py
+          git diff --exit-code
+
+  images:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: amd64, runner: ubuntu-24.04}
+          - {arch: arm64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the controller and the studio
+        run: |
+          docker build -f marketplace/images/controller/Containerfile -t "$OWNER/controller:dev" .
+          docker build -f marketplace/images/studio/Containerfile --build-arg CONTROLLER="$OWNER/controller:dev" -t "$OWNER/studio:dev" .
+          docker images "$OWNER/*"
+      - name: Every school composes and sounds
+        run: |
+          docker run --rm --memory 2g -v "$PWD/marketplace/tests:/t:ro" "$OWNER/studio:dev" python /t/schools.py
+      - name: Build the handbook and the labs
+        if: matrix.arch == 'amd64'
+        run: |
+          docker build -f marketplace/images/site/Containerfile --build-arg CONTROLLER="$OWNER/controller:dev" -t "$OWNER/site:dev" .
+          docker images "$OWNER/site"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.arch == 'amd64'
+        with:
+          node-version: 24
+      - name: Every lab, solved in a browser
+        if: matrix.arch == 'amd64'
+        run: |
+          docker cp "$(docker create "$OWNER/site:dev")":/usr/share/nginx/html "$RUNNER_TEMP/site"
+          cd marketplace/labs/tests
+          npm install -g pnpm@12.29.0
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          SITE="$RUNNER_TEMP/site" pnpm test
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        if: matrix.arch == 'amd64'
+      - uses: fluxcd/flux2/action@efb8df68d7ecc2ad693d86f8472d27f6b65236ac # v2.10.2
+        if: matrix.arch == 'amd64'
+      - name: An atelier is ordered, lives, and gives its cluster back
+        if: matrix.arch == 'amd64'
+        run: |
+          pipx install uv==0.11.14
+          uv tool install --python 3.12 "git+file://$PWD@$(git rev-parse HEAD)"
+          NIGHTS=60 MNEMO="$(uv tool dir --bin)/mnemo" marketplace/tests/e2e.sh mnemosyne-e2e mnemosyne-e2e-registry
