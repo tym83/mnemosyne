@@ -3,7 +3,7 @@ import json
 import sys
 import tempfile
 
-import engine
+import engine  # from the bundle, by PYTHONPATH
 
 NOTE = """apiVersion: v1
 kind: Namespace
@@ -34,6 +34,7 @@ def main(scores):
     assert r['thief']['objects'] and not r['owner']['objects']
     r = ask(op='share', cluster=everything[1:], kept=everything[:1])['result']
     assert not r['thief']['objects'] and r['owner']['objects'], r
+    assert r['thief']['with'] == 'atelier.key', r
     assert 'does not start' in ask(op='share', cluster=[], kept=everything)['error']
     # A second state, and the first one again.
     changed = NOTE.replace('borscht', 'nothing')

@@ -97,12 +97,11 @@ class Atelier:
 
     def share(self, held):
         """Restore with what somebody holds; the public keys open nothing."""
+        result = {'objects': None, 'with': None, 'error': 'there is no private key to try'}
         for name, private in (('owner.key', self.owner), ('atelier.key', self.key)):
-            if name in held:
-                result = self.restore(private)
-                if result['objects'] or name == held[-1]:
-                    return {**result, 'with': name}
-        return {'objects': None, 'with': None, 'error': 'there is no private key to try'}
+            if name in held and not result['objects']:
+                result = {**self.restore(private), 'with': name}
+        return result
 
     def state(self):
         path = self.home/'ledger/ledger.json'

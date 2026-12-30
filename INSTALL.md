@@ -459,7 +459,7 @@ mnemo restore --works ./carriers --key ./mnemosyne-keys/owner.key --output ./app
   --apply --kubeconfig ./new.kubeconfig --context <context of the new cluster>
 ```
 
-Objects that the new cluster already has stay as they are. Secrets and the
+This runs `kubectl`. Objects that the new cluster already has stay as they are. Secrets and the
 contents of volumes come from your other backups. [Restore](README.md#restore-into-a-new-cluster)
 describes each step and how to return to an earlier moment.
 

@@ -20,7 +20,7 @@ start("losses", {
     const piece = state.pieces[0];
     const left = state.nights.filter((n) => n.kept && !n.damaged).reduce((sum, n) => sum + n.frames, 0);
     const out = [
-      element("p", {}, `${left} intact frames are left of ${piece.carried}. The backup is ${piece.k} blocks long, so fewer than ${piece.k} frames can never be enough.`),
+      element("p", {}, `${left} intact frames are left of ${piece.carried}. The backup is ${piece.k} blocks long: fewer than ${piece.k} frames can never be enough, and ${piece.k + 7} nearly always are.`),
       element("ul", { class: "works" }, ...state.nights.filter((n) => n.frames).map((n) => element("li", {}, element("label", { class: n.kept ? undefined : "lost" },
         ...(n.kept ? [element("input", { type: "checkbox", value: n.name, "data-wait": true })] : []),
         `${n.name}, ${n.school}: ${n.frames}${n.damaged ? ", changed" : ""}`)))),

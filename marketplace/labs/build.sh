@@ -18,7 +18,6 @@ out=$(cd "$out" && pwd)
 cp "$root"/marketplace/labs/web/* "$root/marketplace/labs/engine.py" "$out/labs/"
 cp "$root/marketplace/repos/mnemosyne/packages/apps/mnemosyne-lab/logos/mnemosyne-lab.svg" "$out/labs/logo.svg"
 python "$root/marketplace/labs/scores.py" "$out/labs/scores"
-python "$root/marketplace/labs/test_engine.py" "$out/labs/scores"
 
 python - "$root" "$out/labs" <<'PY'
 import hashlib, json, pathlib, shutil, sys, urllib.request, zipfile
@@ -46,7 +45,7 @@ while wanted:
 # What the labs import of the project, and nothing that needs music21.
 with zipfile.ZipFile(labs/'mnemosyne.zip', 'w', zipfile.ZIP_DEFLATED) as z:
     package = root/'src/mnemosyne'
-    for path in [package/'__init__.py', package/'restore.py', *(package/'state').rglob('*.py'), *(package/'weave').rglob('*.py')]:
+    for path in [package/'__init__.py', package/'atelier.py', package/'restore.py', *(package/'state').rglob('*.py'), *(package/'weave').rglob('*.py')]:
         z.write(path, path.relative_to(root/'src'))
     for path in sorted((labs/'scores').iterdir()):
         z.write(path, path.relative_to(labs))
@@ -54,4 +53,9 @@ with zipfile.ZipFile(labs/'mnemosyne.zip', 'w', zipfile.ZIP_DEFLATED) as z:
 shutil.rmtree(labs/'scores')
 (labs/'engine.py').unlink()
 PY
+
+# The engine with what the browser gets, and no other module of the project.
+bundle=$(mktemp -d)
+python -m zipfile -e "$out/labs/mnemosyne.zip" "$bundle"
+PYTHONPATH="$bundle" python "$root/marketplace/labs/test_engine.py" "$bundle/scores"
 du -sh "$out"

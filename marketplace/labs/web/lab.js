@@ -75,6 +75,10 @@ export async function start(lab, page) {
       state = answer;
       says.textContent = (typeof done === "function" ? done(state) : done) ?? "";
       $("#state").replaceChildren(...page.show(state));
+    } catch (e) {
+      says.className = "bad";
+      says.textContent = "Something broke in the lab. Reload the page to begin again.";
+      throw e;
     } finally {
       for (const c of controls()) c.disabled = false;
     }

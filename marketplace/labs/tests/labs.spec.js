@@ -79,8 +79,8 @@ test("burnt scores", async ({ page }) => {
   await says(page, "It did not come back");
   await press(page, "Reset");
   await expect(boxes).toHaveCount(all);
-  // Half of them, and one of the rest changed.
-  for (let i = 0; i < Math.ceil(all * 0.55); i++) await boxes.nth(i).check();
+  // More than half of the frames, and one of the scores that are left is changed.
+  for (let i = 0; i < 5; i++) await boxes.nth(i).check();
   await press(page, "Burn the chosen");
   await boxes.last().check();
   await press(page, "Change a loudness");
