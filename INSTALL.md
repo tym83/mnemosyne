@@ -263,7 +263,7 @@ kubectl -n tenant-example port-forward service/mnemosyne-lab-demo 8080:80
 The page is then at <http://localhost:8080/labs/>. The Service of the handbook is
 `mnemosyne-handbook-demo`.
 
-### Remove
+### Remove from Cozystack
 
 Tenants delete their orders first:
 
@@ -275,7 +275,8 @@ kubectl -n tenant-example delete mnemosynelabs demo
 
 The works stay in the ordered cluster: the volume, the records and the key of the
 atelier are kept, and an order with the same name continues that atelier. To
-delete them too, delete the namespace `mnemosyne-demo` in that cluster.
+delete them too, follow [Remove with Helm](#remove-with-helm) below with the namespace
+`mnemosyne-demo` in that cluster.
 
 Then the administrator removes the package and disconnects the catalog.
 `cozypkg del` asks for a confirmation:
@@ -459,8 +460,8 @@ mnemo restore --works ./carriers --key ./mnemosyne-keys/owner.key --output ./app
   --apply --kubeconfig ./new.kubeconfig --context <context of the new cluster>
 ```
 
-This runs `kubectl`. Objects that the new cluster already has stay as they are. Secrets and the
-contents of volumes come from your other backups. [Restore](README.md#restore-into-a-new-cluster)
+This runs `kubectl`. Objects that the new cluster already has stay as they are.
+Secrets and the contents of volumes come from your other backups. [Restore](README.md#restore-into-a-new-cluster)
 describes each step and how to return to an earlier moment.
 
 ### Install the handbook and the lab
@@ -477,7 +478,7 @@ Open <http://localhost:8081/labs/>. The handbook is at `service/handbook`, under
 `/handbook/`. With `--set host=lab.example.org` the chart creates an Ingress over
 HTTPS, whose certificate comes from cert-manager.
 
-### Remove
+### Remove with Helm
 
 ```bash
 helm uninstall atelier handbook lab --namespace mnemosyne
@@ -485,9 +486,13 @@ helm uninstall atelier handbook lab --namespace mnemosyne
 
 This stops the atelier. Its volume, its records and its key stay, and an
 installation with the same name continues them. To delete everything, fetch the
-works first if you want to keep them, and then:
+works first if you want to keep them, and then run the commands below. The first
+one takes off a mark that only the running controller would remove, and without
+it the namespace would never finish deleting:
 
 ```bash
+kubectl -n mnemosyne get ateliers -o name | xargs -I{} kubectl -n mnemosyne patch {} \
+  --type merge -p '{"metadata":{"finalizers":null}}'
 kubectl delete namespace mnemosyne
 kubectl get crd -o name | grep '\.mnemosyne\.art$' | xargs kubectl delete
 ```
@@ -519,6 +524,7 @@ atelier](#install-an-atelier). The downloads take about 1 GB. `kind delete clust
 | `model HTTP 401` or `model HTTP 400` in the log | The API refused the key, or does not know the model or the form of the request. Look at `structured` |
 | `budget reached` in the log | The atelier goes on next month, or when you raise `budget` |
 | `invalid ownership metadata` in the HelmRelease | An atelier with this name was installed in that cluster by other means. Choose another name |
+| The namespace stays `Terminating` | Take the mark off the atelier with the first command of [Remove with Helm](#remove-with-helm) |
 | `error: secrets is forbidden` in a tenant | Read `tenantsecret` in place of `secret` |
 
 Questions and bugs: <https://github.com/tym83/mnemosyne/issues>.

@@ -249,5 +249,17 @@ done
 curl -fsSI "$url/labs/pyodide/pyodide.mjs" | grep -qi '^content-type: application/javascript' || die "the browser would refuse pyodide.mjs"
 curl -fsS "$url/handbook/install.html" | grep -q 'Your keys' || die "the handbook has no installation page"
 ok "the handbook and the lab are served"
+
+kubectl -n mnemosyne get pods -l mnemosyne.art/job -o name | grep -q . || die "the label that INSTALL.md follows is not on the pod"
+helm uninstall atelier -n mnemosyne >/dev/null
+stopped() { [ -z "$(kubectl -n mnemosyne get pods -o name)" ]; }
+until_ok 180 stopped || die "helm uninstall left pods: $(kubectl -n mnemosyne get pods)"
+kubectl -n mnemosyne get persistentvolumeclaims,ateliers,secrets -o name | grep -q atelier || die "helm uninstall took the works along"
+# The commands of "To delete everything".
+kubectl -n mnemosyne get ateliers -o name | xargs -I{} kubectl -n mnemosyne patch {} \
+  --type merge -p '{"metadata":{"finalizers":null}}' >/dev/null
+timeout 180 kubectl delete namespace mnemosyne >/dev/null || die "the namespace stays: $(kubectl get namespace mnemosyne -o yaml)"
+kubectl get crd -o name | grep '\.mnemosyne\.art$' | xargs timeout 180 kubectl delete >/dev/null || die "the types stay"
+ok "removing works as INSTALL.md says"
 [ -z "${LAB_TESTS:-}" ] || SITE="$url" "$LAB_TESTS"
 ok "all"
