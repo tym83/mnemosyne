@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Burnt scores · Mnemosyne labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="losses.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>Burnt scores</h1>
+<p>A backup in works of art has to survive the loss of works. The encrypted state is cut into blocks, and each frame is a combination of some of them, so it does not matter which frames survive, only that there are enough. An atelier goes on until 30&nbsp;% of the frames may be lost. For a cluster as small as this one the reserve is much larger.</p>
+<p><strong>Goal:</strong> lose at least half of the frames, change one of the scores that are left, and restore the cluster all the same.</p>
+<ol>
+<li>Choose scores in the list and burn them. The number after each is the number of its frames.</li>
+<li>Choose one that is left, and change a loudness in it, as somebody would who edits the score.</li>
+<li>Restore, and see what the decoder makes of the changed score.</li>
+</ol>
+<div class="row"><button type="button" id="lose" data-wait disabled>Burn the chosen</button><button type="button" id="damage" data-wait disabled>Change a loudness</button><button type="button" id="restore" data-wait disabled>Restore</button></div>
+<p id="says" role="status">Loading Python and the first scores, about 15 MB…</p>
+<div id="state"></div>
+<h2>Check</h2>
+<div class="row"><button type="button" id="check" class="main" data-wait disabled>Check my work</button><button type="button" id="reset" data-wait disabled>Reset</button></div>
+<p id="verdict" role="status"></p>
+<p><a href="keys.html">Next: Who holds the keys</a></p>
+</main>
+</body>
+</html>

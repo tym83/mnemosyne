@@ -1,0 +1,52 @@
+# Made by tools/gen-appdefs.py from appdefs.yaml and the chart's schema and logo.
+apiVersion: cozystack.io/v1alpha1
+kind: ApplicationDefinition
+metadata:
+  name: mnemosyne-lab
+spec:
+  application:
+    kind: MnemosyneLab
+    plural: mnemosynelabs
+    singular: mnemosynelab
+    openAPISchema: '{"$schema":"http://json-schema.org/draft-07/schema#","title":"Chart Values","type":"object","$comment":"The root is open on purpose: the Cozystack engine adds _cluster and _namespace to the values of every application.","properties":{"host":{"description":"Host name to serve the pages at, over HTTPS. Without one the application has only a Service.","type":"string","maxLength":253,"pattern":"^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*)?$","default":""},"replicas":{"description":"Number of replicas.","type":"integer","minimum":0,"maximum":10,"default":1}}}'
+  release:
+    prefix: mnemosyne-lab-
+    labels:
+      sharding.fluxcd.io/key: tenants
+    chartRef:
+      kind: ExternalArtifact
+      name: mnemosyne-apps-default-mnemosyne-lab
+      namespace: cozy-system
+  dashboard:
+    category: Art and Culture
+    singular: Mnemosyne Lab
+    plural: Mnemosyne Labs
+    description: Browser exercises in which you hide a Kubernetes object in a score and get it back
+    tags:
+    - education
+    - backup
+    - music
+    - art
+    weight: 30
+    icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMCIgZmlsbD0iI2U0ZGZkOCIvPgogIDxwYXRoIGQ9Ik0yNiAxMGgxMk0yOCAxMHYxNkwxNCA1MGMtMSAzIDAgNSAzIDVoMzBjMyAwIDQtMiAzLTVMMzYgMjZWMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMjYyMiIgc3Ryb2tlLXdpZHRoPSIzLjUwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTM2IDQ1VjMxbDYgMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGEzYjJhIiBzdHJva2Utd2lkdGg9IjMiLz48cmVjdCB4PSIyNiIgeT0iNDEiIHdpZHRoPSIxMCIgaGVpZ2h0PSI4IiBmaWxsPSIjOGEzYjJhIi8+Cjwvc3ZnPgo=
+    keysOrder:
+    - - apiVersion
+    - - kind
+    - - metadata
+    - - metadata
+      - name
+    - - spec
+      - host
+    - - spec
+      - replicas
+  services:
+    exclude: []
+    include: &id001
+    - resourceNames:
+      - mnemosyne-lab-{{ .name }}
+  ingresses:
+    exclude: []
+    include: *id001
+  secrets:
+    exclude: []
+    include: []

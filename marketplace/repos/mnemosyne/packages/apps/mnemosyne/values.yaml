@@ -1,0 +1,81 @@
+##
+## @section Common parameters
+##
+
+## @param {string} cluster - Name of the tenant Kubernetes cluster in this namespace, as it is called in the dashboard. Required.
+cluster: ""
+
+## @param {string} ownerPublicKey - Your public key, 64 hexadecimal digits, from `mnemo keys new`. Required. The private key opens the backup and must stay with you.
+ownerPublicKey: ""
+
+## @param {string} snapshotNamespace - Back up one namespace of the cluster. Empty: all of them.
+snapshotNamespace: ""
+
+## @param {bool} customResourceDefinitions - Back up the type definitions of operators too. They are large: without a model the first backup then takes many months.
+customResourceDefinitions: false
+
+## @param {string} size - Size of the volume with the works, in that cluster.
+size: 20Gi
+
+## @param {string} storageClass - Storage class in that cluster. Empty: its default one.
+storageClass: ""
+
+## @param {bool} sound - Record the finished music as MP3. Without it the works are scores; the backup does not need sound.
+sound: true
+
+## @param {bool} orchestraSamples - Download the instruments of the orchestra into the volume at the first start. Only works composed with a model use them.
+orchestraSamples: false
+
+## @param {int} rehearsalNights - Nights that a new atelier without a model lives in a row at the start.
+rehearsalNights: 150
+
+## @param {bool} suspend - Stop composing. The works and the gallery stay.
+suspend: false
+
+##
+## @section Model
+##
+
+## @param {object} model - A language model of yours, which has to accept pictures. Without one the works follow the rules of the schools.
+model:
+  ## @param {string} model.api - The API it speaks: openai (also most local servers), anthropic, or none.
+  api: none
+  ## @param {string} model.baseURL - Address of the API, with its version: https://api.example.com/v1.
+  baseURL: ""
+  ## @param {string} model.name - Name of the model in that API.
+  name: ""
+  ## @param {string} model.keySecret - Secret with the API key under api-key, in the atelier's namespace of the ordered cluster. Empty: the API needs no key.
+  keySecret: ""
+  ## @param {string} model.structured - How the API is asked for JSON: json_schema, json_object, or prompt.
+  structured: json_schema
+  ## @param {int} model.maxTokens - Most tokens in one answer.
+  maxTokens: 16000
+  ## @param {float} model.priceIn - Dollars per million input tokens, for the budget.
+  priceIn: 0
+  ## @param {float} model.priceOut - Dollars per million output tokens, for the budget.
+  priceOut: 0
+  ## @param {float} model.budget - Dollars per month after which the creators rest until the next one. 0: no limit. Needs both prices.
+  budget: 0
+
+##
+## @section Gallery
+##
+
+## @param {object} gallery - The site with the works.
+gallery:
+  ## @param {string} gallery.host - Host name for an Ingress in that cluster. Without one the gallery has only a Service.
+  host: ""
+  ## @param {string} gallery.ingressClass - Class of the Ingress.
+  ingressClass: nginx
+  ## @param {string} gallery.clusterIssuer - Issuer of cert-manager in that cluster for an HTTPS certificate. Empty: plain HTTP.
+  clusterIssuer: ""
+
+##
+## @section Catalog
+##
+
+## @param {string} artifactPrefix - Start of the names of this catalog's artifacts.
+artifactPrefix: mnemosyne-apps-default
+
+## @param {string} artifactNamespace - Namespace of the artifacts.
+artifactNamespace: cozy-system

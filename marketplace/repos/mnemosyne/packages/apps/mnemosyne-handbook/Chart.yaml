@@ -1,0 +1,8 @@
+apiVersion: v2
+name: mnemosyne-handbook
+description: "The Mnemosyne handbook as a site"
+type: application
+version: 0.3.0
+icon: /logos/mnemosyne-handbook.svg
+dependencies:
+  - {name: mnemosyne-web, version: 0.1.0, repository: ""}

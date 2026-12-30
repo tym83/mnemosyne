@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who holds the keys · Mnemosyne labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="keys.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>Who holds the keys</h1>
+<p><code>mnemo keys new</code> makes two private keys and prints the public key of the owner. The atelier signs its frames with its own key and encrypts the backup for the owner. The scores are public. One day somebody takes over the cluster, copies every key in it, and deletes it.</p>
+<p><strong>Goal:</strong> place the keys so that the thief reads nothing and you get your cluster back.</p>
+<ol>
+<li>Let it happen as the keys are placed now, and see who can read the backup.</li>
+<li>Place them better. The atelier needs two of the three to work at all.</li>
+</ol>
+<fieldset><legend>In the cluster</legend>
+<label class="row"><input type="checkbox" name="cluster" value="owner.key" data-wait disabled> owner.key</label>
+<label class="row"><input type="checkbox" name="cluster" value="atelier.key" data-wait disabled> atelier.key</label>
+<label class="row"><input type="checkbox" name="cluster" value="owner public key" data-wait disabled> owner public key</label>
+</fieldset>
+<fieldset><legend>With you, offline</legend>
+<label class="row"><input type="checkbox" name="kept" value="owner.key" data-wait disabled> owner.key</label>
+<label class="row"><input type="checkbox" name="kept" value="atelier.key" data-wait disabled> atelier.key</label>
+<label class="row"><input type="checkbox" name="kept" value="owner public key" data-wait disabled> owner public key</label>
+</fieldset>
+<div class="row"><button type="button" id="share" data-wait disabled>Let it happen</button></div>
+<p id="says" role="status">Loading Python and the first scores, about 15 MB…</p>
+<div id="state"></div>
+<h2>Check</h2>
+<div class="row"><button type="button" id="check" class="main" data-wait disabled>Check my work</button><button type="button" id="reset" data-wait disabled>Reset</button></div>
+<p id="verdict" role="status"></p>
+<p><a href="moment.html">Next: The day before the mistake</a></p>
+</main>
+</body>
+</html>

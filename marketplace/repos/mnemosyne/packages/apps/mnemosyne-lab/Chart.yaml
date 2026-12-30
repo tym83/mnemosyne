@@ -1,0 +1,8 @@
+apiVersion: v2
+name: mnemosyne-lab
+description: "Browser exercises in which you hide a Kubernetes object in a score and get it back"
+type: application
+version: 0.3.0
+icon: /logos/mnemosyne-lab.svg
+dependencies:
+  - {name: mnemosyne-web, version: 0.1.0, repository: ""}

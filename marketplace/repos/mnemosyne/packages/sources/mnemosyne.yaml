@@ -1,0 +1,40 @@
+# The catalog of Mnemosyne. The unit of installation is this repository: one
+# OCI artifact, whose tag is its version.
+#
+# There is one variant. An artifact is called <source>-<variant>-<component>,
+# and the references in the ApplicationDefinitions and in the mnemosyne chart
+# are made of these names.
+apiVersion: cozystack.io/v1alpha1
+kind: PackageSource
+metadata:
+  name: mnemosyne.apps
+spec:
+  sourceRef:
+    kind: OCIRepository
+    name: mnemosyne
+    namespace: cozy-system
+    path: /
+  variants:
+    - name: default
+      dependsOn:
+        # Has the CRD of the ApplicationDefinitions in mnemosyne-rd.
+        - cozystack.cozystack-engine
+      components:
+        # Without an install block a component is published and not installed:
+        # tenants order the applications from the catalog.
+        - name: mnemosyne
+          path: apps/mnemosyne
+        - name: mnemosyne-handbook
+          path: apps/mnemosyne-handbook
+        - name: mnemosyne-lab
+          path: apps/mnemosyne-lab
+        # The chart that the mnemosyne application installs into a tenant
+        # Kubernetes cluster: charts/mnemosyne of the repository.
+        - name: mnemosyne-cluster
+          path: system/mnemosyne-cluster
+        # The catalog entries themselves are installed once.
+        - name: mnemosyne-rd
+          path: system/mnemosyne-rd
+          install:
+            namespace: cozy-system
+            releaseName: mnemosyne-rd

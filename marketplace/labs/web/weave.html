@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A cluster in a score · Mnemosyne labs</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="weave.js"></script>
+</head>
+<body>
+<nav aria-label="Site"><a href="./">All labs</a><a href="../handbook/">Handbook</a></nav>
+<main>
+<h1>A cluster in a score</h1>
+<p>Every night an atelier reads the state of its cluster, encrypts it, and cuts it into frames of 192 bytes. The scores of the night carry them. A school of composition decides the notes, and wherever it leaves the loudness of a note free, sixteen values a quarter of a step apart are possible. Which one stands in the score is a piece of the backup.</p>
+<p><strong>Goal:</strong> put a cluster of your own into scores and get it back.</p>
+<ol>
+<li>Change the soup in the manifest.</li>
+<li>Compose a night, and look at what happened to the loudness.</li>
+<li>Try to restore at once, and read why it does not work yet.</li>
+<li>Compose until the backup is whole, and restore the cluster.</li>
+</ol>
+<label for="manifest">The state of the cluster</label>
+<textarea id="manifest" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="row"><button type="button" id="night" data-wait disabled>Compose a night</button><button type="button" id="nights" data-wait disabled>Compose five nights</button><button type="button" id="restore" data-wait disabled>Restore</button></div>
+<p id="says" role="status">Loading Python and the first scores, about 15 MB…</p>
+<div id="state"></div>
+<h2>Check</h2>
+<div class="row"><button type="button" id="check" class="main" data-wait disabled>Check my work</button><button type="button" id="reset" data-wait disabled>Reset</button></div>
+<p id="verdict" role="status"></p>
+<p><a href="losses.html">Next: Burnt scores</a></p>
+</main>
+</body>
+</html>

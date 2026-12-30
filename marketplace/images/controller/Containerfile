@@ -1,0 +1,36 @@
+# The published controller: the operator, the gallery and the command `mnemo`.
+#
+# It differs from containers/Containerfile in what it leaves out, because
+# everybody may download it:
+#
+# - the corpus of music21, a collection of scores by many encoders, some of
+#   which may not be used commercially. Mnemosyne never opens it;
+# - the engravings in atlas/architecture, which only the study of drawing uses.
+FROM python:3.12-slim-bookworm AS build
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
+WORKDIR /opt/mnemosyne
+RUN pip install --no-cache-dir uv==0.11.14
+COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --frozen --extra operator --no-dev --no-install-project
+COPY src ./src
+COPY atlas ./atlas
+RUN uv sync --frozen --extra operator --no-dev --no-editable \
+    && corpus=$(echo .venv/lib/python3.12/site-packages/music21/corpus) \
+    && find "$corpus" -mindepth 1 -maxdepth 1 -type d ! -name __pycache__ -exec rm -r {} + \
+    && rm -r atlas/architecture/exemplars \
+    && .venv/bin/python -c "import mnemosyne.operator.worker, mnemosyne.music.schools, mnemosyne.gallery"
+COPY marketplace/images/licenses.py /tmp/licenses.py
+COPY LICENSE marketplace/images/THIRD_PARTY.md /opt/licenses/
+RUN .venv/bin/python /tmp/licenses.py /opt/licenses/python
+
+FROM python:3.12-slim-bookworm
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 HOME=/tmp \
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+    MNEMO_ASSETS=/opt/mnemosyne PATH=/opt/mnemosyne/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WORKDIR /opt/mnemosyne
+COPY --from=build /opt/licenses /opt/licenses
+COPY --from=build /opt/mnemosyne/.venv ./.venv
+COPY --from=build /opt/mnemosyne/atlas ./atlas
+RUN groupadd -g 10001 mnemosyne && useradd -u 10001 -g 10001 -M mnemosyne
+USER 10001:10001
+CMD ["kopf", "run", "--standalone", "-m", "mnemosyne.operator.controller"]

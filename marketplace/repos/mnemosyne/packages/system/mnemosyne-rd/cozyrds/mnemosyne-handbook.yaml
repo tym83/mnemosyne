@@ -1,0 +1,51 @@
+# Made by tools/gen-appdefs.py from appdefs.yaml and the chart's schema and logo.
+apiVersion: cozystack.io/v1alpha1
+kind: ApplicationDefinition
+metadata:
+  name: mnemosyne-handbook
+spec:
+  application:
+    kind: MnemosyneHandbook
+    plural: mnemosynehandbooks
+    singular: mnemosynehandbook
+    openAPISchema: '{"$schema":"http://json-schema.org/draft-07/schema#","title":"Chart Values","type":"object","$comment":"The root is open on purpose: the Cozystack engine adds _cluster and _namespace to the values of every application.","properties":{"host":{"description":"Host name to serve the pages at, over HTTPS. Without one the application has only a Service.","type":"string","maxLength":253,"pattern":"^([a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*)?$","default":""},"replicas":{"description":"Number of replicas.","type":"integer","minimum":0,"maximum":10,"default":1}}}'
+  release:
+    prefix: mnemosyne-handbook-
+    labels:
+      sharding.fluxcd.io/key: tenants
+    chartRef:
+      kind: ExternalArtifact
+      name: mnemosyne-apps-default-mnemosyne-handbook
+      namespace: cozy-system
+  dashboard:
+    category: Art and Culture
+    singular: Mnemosyne Handbook
+    plural: Mnemosyne Handbooks
+    description: The Mnemosyne handbook with installation, restore, and how the backup gets into a score
+    tags:
+    - documentation
+    - backup
+    - art
+    weight: 20
+    icon: PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KICA8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxMCIgZmlsbD0iI2U0ZGZkOCIvPgogIDxwYXRoIGQ9Ik0zMiAxNkMyNiAxMSAxNyAxMSAxMCAxM3YzN2M3LTIgMTYtMiAyMiAzIDYtNSAxNS01IDIyLTNWMTNjLTctMi0xNi0yLTIyIDN6TTMyIDE2djM3IiBmaWxsPSJub25lIiBzdHJva2U9IiMyYTI2MjIiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xNiAyM2gxME0xNiAzMGgxME0xNiAzN2gxME0zOCAyM2gxME0zOCAzMGgxME0zOCAzN2gxMCIgc3Ryb2tlPSIjOGEzYjJhIiBzdHJva2Utd2lkdGg9IjIuNSIvPgo8L3N2Zz4K
+    keysOrder:
+    - - apiVersion
+    - - kind
+    - - metadata
+    - - metadata
+      - name
+    - - spec
+      - host
+    - - spec
+      - replicas
+  services:
+    exclude: []
+    include: &id001
+    - resourceNames:
+      - mnemosyne-handbook-{{ .name }}
+  ingresses:
+    exclude: []
+    include: *id001
+  secrets:
+    exclude: []
+    include: []

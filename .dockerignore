@@ -9,3 +9,9 @@
 **/__pycache__
 !atlas/
 !atlas/**
+!LICENSE
+!marketplace/
+!marketplace/**
+!INSTALL.md
+!charts/
+!charts/**

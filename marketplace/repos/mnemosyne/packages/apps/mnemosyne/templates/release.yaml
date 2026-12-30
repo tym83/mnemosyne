@@ -1,0 +1,122 @@
+{{- if not .Values.cluster }}
+{{- fail "mnemosyne: set cluster to the name of a Kubernetes cluster in this tenant" }}
+{{- end }}
+{{- if not .Values.ownerPublicKey }}
+{{- fail "mnemosyne: set ownerPublicKey to the key that `mnemo keys new` prints" }}
+{{- end }}
+{{- $m := .Values.model }}
+{{- $thinks := ne $m.api "none" }}
+{{- if and $thinks (not (and $m.baseURL $m.name)) }}
+{{- fail "mnemosyne: a model needs model.baseURL and model.name" }}
+{{- end }}
+{{- if and (gt ($m.budget | float64) 0.0) (not (and $m.priceIn $m.priceOut)) }}
+{{- fail "mnemosyne: a budget needs model.priceIn and model.priceOut, or nothing would be counted" }}
+{{- end }}
+{{- $host := (urlParse $m.baseURL).host | splitList ":" | first }}
+{{- $inside := and (ne $m.api "anthropic") (or (hasSuffix ".svc" $host) (hasSuffix ".svc.cluster.local" $host)) }}
+{{- $target := printf "kubernetes-%s" .Values.cluster }}
+{{- $g := .Values.gallery }}
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: {{ .Release.Name }}-cluster
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Chart.Version | replace "+" "_" | quote }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    # The controllers for the releases of tenants take it, as for Cozystack's own.
+    sharding.fluxcd.io/key: tenants
+    {{- /* A Kubernetes application that is being deleted suspends and deletes
+         the releases with this label first, so this one does not wait for an
+         API server that is gone. */}}
+    cozystack.io/target-cluster-name: {{ $target }}
+spec:
+  interval: 5m
+  timeout: 10m
+  releaseName: {{ .Release.Name }}
+  targetNamespace: {{ .Release.Name }}
+  storageNamespace: {{ .Release.Name }}
+  kubeConfig:
+    secretRef:
+      name: {{ $target }}-admin-kubeconfig
+      key: super-admin.svc
+  chartRef:
+    kind: ExternalArtifact
+    name: {{ .Values.artifactPrefix }}-mnemosyne-cluster
+    namespace: {{ .Values.artifactNamespace }}
+  install:
+    createNamespace: true
+    crds: Create
+    disableTakeOwnership: true
+    remediation:
+      retries: -1
+  upgrade:
+    crds: CreateReplace
+    disableTakeOwnership: true
+    remediation:
+      retries: -1
+  values:
+    addon:
+      enabled: true
+      mode: {{ if not $thinks }}chamber{{ else if $inside }}background{{ else }}API{{ end }}
+      # Without a model one night is a Job of a few minutes, once a day at any
+      # hour. With one the creators live in real time.
+      window: {kind: {{ $thinks | ternary "continuous" "always" }}, timeZone: Etc/UTC}
+      rehearsalNights: {{ .Values.rehearsalNights }}
+      render: {{ .Values.sound }}
+      suspend: {{ .Values.suspend }}
+      snapshotNamespace: {{ .Values.snapshotNamespace | quote }}
+      includeCRDs: {{ .Values.customResourceDefinitions }}
+      budget: {{ $m.budget }}
+      samples: {download: {{ and $thinks .Values.sound .Values.orchestraSamples }}}
+      artifacts:
+        size: {{ .Values.size }}
+        {{- with .Values.storageClass }}
+        storageClass: {{ . | quote }}
+        {{- end }}
+      key:
+        generate: true
+        ownerPublic: {{ .Values.ownerPublicKey | quote }}
+      {{- if and $thinks $m.keySecret }}
+      env:
+        - name: MODEL_API_KEY
+          valueFrom: {secretKeyRef: {name: {{ $m.keySecret | quote }}, key: api-key}}
+      {{- end }}
+      gallery:
+        enabled: true
+        refreshSeconds: 300
+        {{- if $g.host }}
+        ingress:
+          enabled: true
+          className: {{ $g.ingressClass | quote }}
+          host: {{ $g.host | quote }}
+          {{- with $g.clusterIssuer }}
+          annotations: {cert-manager.io/cluster-issuer: {{ . | quote }}}
+          tls: [{hosts: [{{ $g.host | quote }}], secretName: {{ $.Release.Name }}-gallery-tls}]
+          {{- end }}
+        {{- end }}
+    {{- if $thinks }}
+    models:
+      endpoints:
+        model:
+          backend: {{ $m.api }}
+          location: {{ $inside | ternary "cluster" "external" }}
+          base_url: {{ $m.baseURL | quote }}
+          model: {{ $m.name | quote }}
+          {{- if $m.keySecret }}
+          key_env: MODEL_API_KEY
+          {{- end }}
+          # Composers look at their engraved scores.
+          vision: true
+          timeout: 900
+          structured: {{ $m.structured }}
+          max_tokens: {{ $m.maxTokens }}
+          price_in: {{ $m.priceIn }}
+          price_out: {{ $m.priceOut }}
+      roles:
+        artist: [model]
+        critic: [model]
+        chronicler: [model]
+        eye: [model]
+    {{- end }}
